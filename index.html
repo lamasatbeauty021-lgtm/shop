@@ -73,8 +73,8 @@ function pick(done,many){const f=$('#file');f.multiple=!!many;f.value='';f.oncha
 function price(p,c){const d=el('div',{},c);if(p.offer){el('s',{textContent:p.price||''},d);d.append(' '+p.offer)}else d.textContent=p.price||'السعر عبر واتساب'}
 function move(p,d){const P=D.products,i=P.indexOf(p),j=i+d;if(j<0||j>=P.length)return;[P[i],P[j]]=[P[j],P[i]];save();render()}
 function share(p){const url=BASE+'#p/'+p.id;if(navigator.share)navigator.share({title:p.name,url}).catch(()=>{});else prompt('انسخ الرابط',url)}
-function cards(list){const g=el('div',{className:'grid'},app());list.forEach(p=>{const c=el('div',{className:'card'},g),a=el('a',{href:'#p/'+p.id},c);el('img',{src:p.imgs[0]||blank,alt:p.name,loading:'lazy'},a);el('b',{textContent:p.name},a);price(p,c);if(p.desc)el('p',{textContent:p.desc.slice(0,70)},c);el('a',{className:'btn',textContent:'اطلب',href:'#p/'+p.id},c);if(admin){btn('⬆️ قدّم',()=>move(p,-1),c);btn('⬇️ أخّر',()=>move(p,1),c)}if(p.out)el('div',{textContent:'غير متوفر حالياً'},c);btn(fav.includes(p.id)?'❤️':'🤍',()=>{const i=fav.indexOf(p.id);i<0?fav.push(p.id):fav.splice(i,1);ls('lm-fav',fav);render()},c).ariaLabel='مفضلة'});if(!list.length)el('p',{textContent:'ما في منتجات هون بعد.'},app())}
-function product(p){h(p.name);const g=el('div',{className:'gal'},app());(p.imgs.length?p.imgs:[blank]).forEach((s,i)=>{el('img',{src:s,alt:p.name,onclick:()=>{$('#zoom img').src=s;$('#zoom img').className='';$('#zoom').hidden=false}},g);const k=i?p.id+':'+i:p.id;btn(fav.includes(k)?'❤️ عجبني':'🤍 لايك',()=>{const j=fav.indexOf(k);j<0?fav.push(k):fav.splice(j,1);ls('lm-fav',fav);render()},g);if(admin&&p.imgs.length)btn('امحي الصورة',()=>{p.imgs.splice(i,1);save();render()},g)});
+function cards(list){const g=el('div',{className:'grid'},app());list.forEach(p=>{const c=el('div',{className:'card'},g),a=el('a',{href:'#p/'+p.id},c);el('img',{src:p.imgs[0]||blank,alt:p.name,loading:'lazy'},a);el('b',{textContent:p.name},a);price(p,c);if(p.desc)el('p',{textContent:p.desc.slice(0,70)},c);el('a',{className:'btn',textContent:'اطلب',href:'#p/'+p.id},c);if(admin){btn('⬆️ قدّم',()=>move(p,-1),c);btn('⬇️ أخّر',()=>move(p,1),c)}if(p.out)el('div',{textContent:'غير متوفر حالياً'},c);likeBtn(p.id,c)});if(!list.length)el('p',{textContent:'ما في منتجات هون بعد.'},app())}
+function product(p){h(p.name);const g=el('div',{className:'gal'},app());(p.imgs.length?p.imgs:[blank]).forEach((s,i)=>{el('img',{src:s,alt:p.name,onclick:()=>{$('#zoom img').src=s;$('#zoom img').className='';$('#zoom').hidden=false}},g);const k=i?p.id+':'+i:p.id;likeBtn(k,g);if(admin&&p.imgs.length)btn('امحي الصورة',()=>{p.imgs.splice(i,1);save();render()},g)});
  price(p,app());[['التصنيف',CATS[p.cat]],['الألوان',p.colors],['المقاسات',p.sizes],['الحالة',p.out?'غير متوفر':'متوفر']].forEach(([k,v])=>v&&el('div',{textContent:k+': '+v},app()));el('p',{className:'pre',textContent:p.desc||''},app());
  el('label',{textContent:'الكمية'},app());const qty=el('input',{type:'number',min:1,value:1,inputMode:'numeric'},app());
  if(!p.out){const o=link('اطلب عبر واتساب','#');const set=()=>o.href=wa('مرحبا، بدي أطلب: '+p.name+'\nالكمية: '+Math.max(1,parseInt(qty.value)||1)+'\nالسعر المعروض للقطعة: '+(p.offer||p.price||'-')+'\n'+BASE+'#p/'+p.id+'\nبانتظار التأكيد');qty.oninput=set;set()}
@@ -84,7 +84,7 @@ function product(p){h(p.name);const g=el('div',{className:'gal'},app());(p.imgs.
  el('label',{textContent:'التصنيف'},b);const s=el('select',{},b);CATS.forEach((n,i)=>el('option',{textContent:n,value:i},s));s.value=p.cat;s.onchange=()=>{p.cat=+s.value;save()};
  [['غير متوفر','out'],['جديد','isNew']].forEach(([l,k])=>{const w=el('label',{},b);el('input',{type:'checkbox',checked:!!p[k],onchange:e=>{p[k]=e.target.checked;save()}},w);w.append(' '+l+' ')});
  btn('+ صور',()=>pick(x=>p.imgs.push(x),true),b);btn('تحديث العرض',render,b);btn('امحي المنتج',()=>{if(confirm('متأكد؟')){D.products.splice(D.products.indexOf(p),1);save();location.hash='shop'}},b)}
-function adminPanel(){h('لوحة التعديل');el('p',{textContent:'تعديلاتك بتظهر للزباين بس بعد ما تكبسي «حفظ ونشر».'},app());
+function adminPanel(){h('لوحة التعديل');const vis=el('h2',{textContent:'عدد الزيارات: …'},app());count('visits').then(n=>vis.textContent='عدد الزيارات: '+(n===null?'ما قدرنا نجيبه':n));el('p',{textContent:'تعديلاتك بتظهر للزباين بس بعد ما تكبسي «حفظ ونشر».'},app());
  btn('+ منتج جديد',()=>{const p={id:String(Date.now()),name:'منتج جديد',cat:0,imgs:[],isNew:true};D.products.push(p);save();location.hash='p/'+p.id});btn('رفع اللوغو',()=>pick(x=>D.logo=x));
  input('شريط العيد أو العرض (فاضي = مخفي)',D,'banner'); el('label',{textContent:'خلفية المناسبة'},app());const th=el('select',{},app());Object.entries(THEMES).forEach(([v,[n]])=>el('option',{value:v,textContent:n},th));th.value=D.theme||'';th.onchange=()=>{D.theme=th.value;D.bg='';save();render()};
  btn('🖼️ خلفية من صوري',()=>pick(x=>D.bg=x));btn('شيل صورة الخلفية',()=>{D.bg='';save();render()});
@@ -102,8 +102,21 @@ async function publish(b){const t=ls('lm-token');if(!t)return alert('حطي مف
   alert('انحفظ! التغيير بيظهر للزباين بعد دقيقة أو أكتر.')}
  catch(e){alert('ما انتشر ('+(e.message||e)+'). تأكدي من المفتاح والإنترنت. تعديلاتك بعدها على التلفون.')}
  b.disabled=false;b.textContent='✅ حفظ ونشر'}
+const CNT='https://abacus.jasoncameron.dev/',NS='lamsa-makhmaliya-shop',cache={},ck=k=>'like-'+String(k).replace(/[^\w-]/g,'.');
+function count(key,op='get'){if(op==='get'&&cache[key])return cache[key];return cache[key]=fetch(CNT+op+'/'+NS+'/'+key).then(r=>r.ok?r.json():r.status===404?{value:0}:Promise.reject()).then(j=>j.value).catch(()=>{delete cache[key];return null})}
+function likeBtn(k,parent){const icon=()=>fav.includes(k)?'❤️':'🤍',b=btn(icon(),async()=>{const i=fav.indexOf(k);i<0?fav.push(k):fav.splice(i,1);ls('lm-fav',fav);const done=ls('lm-liked')||[];if(i<0&&!done.includes(k)){ls('lm-liked',done.concat(k));await count(ck(k),'hit')}render()},parent);b.ariaLabel='لايك';count(ck(k)).then(n=>{if(n!==null)b.textContent=icon()+' '+n});return b}
+const today=new Date().toDateString();
+if(!ls('lm-token')&&ls('lm-day')!==today){ls('lm-day',today);count('visits','hit')}
+let unlocking=false;
+async function unlock(){if(unlocking)return;unlocking=true;
+ const t=(ls('lm-token')||prompt('الرمز:')||'').trim();
+ if(t)try{const r=await fetch('https://api.github.com/repos/lamasatbeauty021-lgtm/shop',{headers:{Authorization:'Bearer '+t},cache:'no-store'});
+  if(r.ok&&(await r.json()).permissions?.push){ls('lm-token',t);const o=ls('lm-draft');if(o)D={...D,...o,t:{...D.t,...o.t},logo:o.logo||D.logo,color:o.color==='#6d2350'?D.color:o.color};admin=true}
+  else{if(r.status===401)ls('lm-token','');alert('مش صحيح')}}
+ catch(e){alert('ما قدرنا نتأكد من المفتاح. شوفي الإنترنت.')}
+ unlocking=false;if(!admin)history.replaceState(null,'','#home');render()}
 function render(){const [page,arg]=(location.hash.slice(1)||'home').split('/');
- if(page==='admin'&&!admin){admin=true;const o=ls('lm-draft');if(o)D={...D,...o,t:{...D.t,...o.t},logo:o.logo||D.logo,color:o.color==='#6d2350'?D.color:o.color}}
+ if(page==='admin'&&!admin){unlock();return}
  document.documentElement.style.setProperty('--main',D.color);
  $('#logoA').textContent='';if(D.logo)el('img',{src:D.logo,alt:'لوغو لمسة مخملية'},$('#logoA'));
  background();
@@ -127,9 +140,9 @@ function render(){const [page,arg]=(location.hash.slice(1)||'home').split('/');
   if(['about','order','policy','faq'].includes(page))text(page);
   if(page==='contact'){link('واتساب',wa('مرحبا'));link('إنستغرام',D.ig);if(D.tt.startsWith('https://'))link('تيك توك',D.tt);app().insertAdjacentHTML('beforeend',QR)}}
  const ft=$('#foot');ft.textContent='';link('واتساب',wa('مرحبا'),ft);link('إنستغرام',D.ig,ft);if(D.tt.startsWith('https://'))link('تيك توك',D.tt,ft);
+ el('div',{textContent:'© '+new Date().getFullYear()+' لمسة مخملية',onclick:()=>location.hash='admin',style:'text-align:center;font-size:12px;opacity:.6;padding:12px;width:100%'},ft);
  $('#banner').textContent=D.banner||'';$('#wa').href=wa('مرحبا');$('#zoom').hidden=true;
  if(D.logo)for(const rel of ['icon','apple-touch-icon']){let l=$('link[rel="'+rel+'"]')||el('link',{rel},document.head);l.href=D.logo}}
-let taps=[];$('#logoA').addEventListener('click',()=>{const n=Date.now();taps=taps.filter(x=>n-x<3000).concat(n);if(taps.length>=5){taps=[];setTimeout(()=>location.hash='admin')}});
 $('#zoom').onclick=e=>{const i=$('#zoom img');if(e.target===i&&!i.className)i.className='big';else $('#zoom').hidden=true};
 addEventListener('hashchange',()=>{q='';render();scrollTo(0,0)});render();
 </script></body></html>
